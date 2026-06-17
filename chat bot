@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HealthWise — Disease Awareness & Guidance</title>
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:       #1a2332;
+    --ink-soft:  #4a5568;
+    --ink-faint: #8a9bb0;
+    --bg:        #f7f9fc;
+    --surface:   #ffffff;
+    --border:    #dde4ed;
+    --blue:      #2563eb;
+    --blue-light:#eff4ff;
+    --teal:      #0891b2;
+    --teal-light:#ecfeff;
+    --red:       #dc2626;
+    --red-light: #fef2f2;
+    --amber:     #d97706;
+    --amber-light:#fffbeb;
+    --green:     #059669;
+    --green-light:#ecfdf5;
+    --purple:    #7c3aed;
+    --purple-light:#f5f3ff;
+    --radius:    12px;
+    --shadow:    0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+  }
+
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+
+  /* ── Nav ── */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    padding: 0 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-brand { font-size: 1.2rem; font-weight: 700; color: var(--blue); letter-spacing: -.5px; }
+  .nav-brand span { color: var(--ink); font-weight: 400; }
+  nav a { color: var(--ink-soft); text-decoration: none; font-size: .9rem; margin-left: 24px; }
+  nav a:hover { color: var(--blue); }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, #1e40af 0%, #0891b2 100%);
+    color: white; text-align: center;
+    padding: 60px 5% 50px;
+  }
+  .hero-eyebrow { font-size: .8rem; letter-spacing: 2px; text-transform: uppercase; opacity: .75; margin-bottom: 12px; }
+  .hero h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; line-height: 1.2; margin-bottom: 14px; }
+  .hero p { font-size: 1rem; opacity: .85; max-width: 520px; margin: 0 auto 28px; }
+
+  /* ── Search ── */
+  .search-wrap { max-width: 500px; margin: 0 auto; position: relative; }
+  .search-wrap input {
+    width: 100%; padding: 14px 20px 14px 48px;
+    border-radius: 999px; border: none;
+    font-size: 1rem; outline: none;
+    box-shadow: 0 2px 12px rgba(0,0,0,.15);
+    color: var(--ink);
+  }
+  .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); opacity: .5; font-size: 1rem; }
+
+  /* ── Filters ── */
+  .filters {
+    padding: 24px 5% 0;
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 6px 16px; border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--surface); cursor: pointer;
+    font-size: .85rem; color: var(--ink-soft);
+    transition: all .2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--blue); background: var(--blue-light); color: var(--blue); font-weight: 600;
+  }
+
+  /* ── Grid ── */
+  .section-label { padding: 24px 5% 8px; font-size: .78rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    padding: 4px 5% 40px;
+  }
+
+  /* ── Disease Card ── */
+  .card {
+    background: var(--surface); border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    cursor: pointer; transition: transform .2s, box-shadow .2s;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 4px 24px rgba(0,0,0,.12); }
+  .card-header {
+    padding: 20px 20px 0;
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+  .card-icon { font-size: 2rem; line-height: 1; }
+  .severity-badge {
+    font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+    padding: 3px 10px; border-radius: 999px;
+  }
+  .sev-high   { background: var(--red-light);    color: var(--red);   }
+  .sev-medium { background: var(--amber-light);  color: var(--amber); }
+  .sev-low    { background: var(--green-light);  color: var(--green); }
+  .card-body { padding: 12px 20px 16px; flex: 1; }
+  .card-body h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+  .card-type { font-size: .75rem; color: var(--ink-faint); margin-bottom: 8px; font-weight: 500; }
+  .card-body p { font-size: .88rem; color: var(--ink-soft); line-height: 1.5; }
+  .card-symptoms { padding: 0 20px 20px; }
+  .symptom-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .symptom-tag {
+    background: var(--blue-light); color: var(--blue);
+    font-size: .73rem; padding: 2px 10px; border-radius: 999px;
+  }
+  .card-footer {
+    border-top: 1px solid var(--border);
+    padding: 12px 20px;
+    font-size: .82rem; font-weight: 600; color: var(--blue);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* ── No Results ── */
+  #no-results { display: none; text-align: center; padding: 60px 5%; color: var(--ink-faint); font-size: 1rem; }
+
+  /* ── Emergency Banner ── */
+  .emergency-banner {
+    margin: 0 5% 40px;
+    background: var(--red-light); border: 1.5px solid #fca5a5;
+    border-radius: var(--radius); padding: 20px 24px;
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .emergency-banner .icon { font-size: 1.6rem; flex-shrink: 0; }
+  .emergency-banner h3 { font-size: 1rem; font-weight: 700; color: var(--red); margin-bottom: 4px; }
+  .emergency-banner p { font-size: .88rem; color: #7f1d1d; line-height: 1.5; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(10,20,40,.6); backdrop-filter: blur(4px);
+    z-index: 200; align-items: flex-start; justify-content: center;
+    padding: 24px 16px 40px; overflow-y: auto;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: 16px;
+    width: 100%; max-width: 680px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    animation: slideUp .25s ease;
+    position: relative;
+  }
+  @keyframes slideUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+  .modal-top {
+    padding: 28px 28px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 16px;
+  }
+  .modal-icon { font-size: 2.8rem; line-height: 1; flex-shrink: 0; }
+  .modal-title-area h2 { font-size: 1.5rem; font-weight: 700; }
+  .modal-title-area .sub { font-size: .85rem; color: var(--ink-faint); margin-top: 2px; }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--bg); border: none; border-radius: 8px;
+    width: 32px; height: 32px; cursor: pointer; font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink-soft);
+  }
+  .modal-close:hover { background: var(--border); }
+  .modal-body { padding: 24px 28px 28px; }
+  .modal-section { margin-bottom: 24px; }
+  .modal-section h4 {
+    font-size: .75rem; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 600; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .modal-section h4::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .modal-section p { font-size: .9rem; color: var(--ink-soft); line-height: 1.7; }
+  .modal-list { list-style: none; font-size: .9rem; color: var(--ink-soft); }
+  .modal-list li { padding: 5px 0 5px 18px; position: relative; line-height: 1.5; }
+  .modal-list li::before { content: '•'; position: absolute; left: 0; color: var(--blue); font-weight: 700; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .info-box {
+    background: var(--bg); border-radius: 10px; padding: 14px 16px;
+    border: 1px solid var(--border);
+  }
+  .info-box .label { font-size: .72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--ink-faint); font-weight: 600; }
+  .info-box .val { font-size: .9rem; margin-top: 4px; color: var(--ink-soft); }
+  .warning-box {
+    background: var(--red-light); border: 1.5px solid #fca5a5;
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .warning-box .wlabel { font-size: .75rem; font-weight: 700; color: var(--red); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .warning-box ul { font-size: .85rem; color: #7f1d1d; }
+  .warning-box li { margin-left: 16px; margin-bottom: 3px; }
+  .disclaimer {
+    background: var(--amber-light); border: 1.5px solid #fcd34d;
+    border-radius: 8px; padding: 12px 16px; font-size: .8rem;
+    color: #78350f; margin-top: 20px; line-height: 1.5;
+  }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--ink); color: #94a3b8;
+    text-align: center; padding: 28px 5%;
+    font-size: .82rem; line-height: 1.8;
+  }
+  footer strong { color: white; }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .two-col { grid-template-columns: 1fr; }
+    .modal-body { padding: 20px; }
+    .modal-top { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">Health<span>Wise</span></div>
+  <div>
+    <a href="#diseases">Diseases</a>
+    <a href="#emergency">Emergency</a>
+    <a href="#about">About</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">Free · Educational · Non-Commercial</div>
+  <h1>Know the disease.<br>Know the signs.</h1>
+  <p>Clear, reliable awareness information on 10 common diseases — symptoms, precautions, and when to seek help.</p>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search by disease or symptom…" autocomplete="off" />
+  </div>
+</section>
+
+<!-- FILTERS -->
+<div class="filters" id="filters">
+  <button class="filter-btn active" data-filter="all">All Diseases</button>
+  <button class="filter-btn" data-filter="Viral">🦠 Viral</button>
+  <button class="filter-btn" data-filter="Bacterial">🧫 Bacterial</button>
+  <button class="filter-btn" data-filter="Lifestyle">🍎 Lifestyle</button>
+  <button class="filter-btn" data-filter="Parasitic">🦟 Parasitic</button>
+  <button class="filter-btn" data-filter="Respiratory">🫁 Respiratory</button>
+</div>
+
+<!-- GRID -->
+<div class="section-label" id="diseases">Common Diseases</div>
+<div class="grid" id="diseaseGrid"></div>
+<div id="no-results">No diseases matched your search. Try a different term.</div>
+
+<!-- EMERGENCY -->
+<div class="emergency-banner" id="emergency">
+  <div class="icon">🚨</div>
+  <div>
+    <h3>Emergency Warning Signs</h3>
+    <p>If you or someone nearby shows signs of <strong>difficulty breathing, chest pain, sudden confusion, high fever above 104°F / 40°C, loss of consciousness, or persistent vomiting</strong> — call emergency services <strong>immediately (112 / 108 in India)</strong>. Do not wait to search the internet.</p>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div id="about" style="padding: 0 5% 48px;">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px 28px;max-width:640px;">
+    <h3 style="margin-bottom:8px;font-size:1rem;">About HealthWise</h3>
+    <p style="font-size:.88rem;color:var(--ink-soft);line-height:1.7;">HealthWise is a free, open educational resource built to help students, families, and the general public understand common diseases. All content is for <strong>awareness purposes only</strong> and is not a substitute for professional medical advice. Always consult a qualified healthcare professional for diagnosis and treatment.</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>HealthWise</strong> — Disease Awareness & Guidance<br>
+  For educational use only. Not a replacement for medical advice.<br>
+  In an emergency, call <strong>112</strong> (India) or your local emergency number.
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <div class="modal-top">
+      <div class="modal-icon" id="mIcon"></div>
+      <div class="modal-title-area">
+        <h2 id="mTitle"></h2>
+        <div class="sub" id="mSub"></div>
+      </div>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+const diseases = [
+  {
+    id: 1,
+    name: "Dengue Fever",
+    type: "Viral · Mosquito-borne",
+    category: "Viral",
+    icon: "🦟",
+    severity: "high",
+    shortDesc: "A mosquito-transmitted viral infection common in tropical regions, causing severe flu-like illness.",
+    tags: ["High Fever", "Rash", "Joint Pain"],
+    overview: "Dengue fever is caused by the dengue virus, transmitted by the Aedes aegypti mosquito. It is prevalent in tropical and subtropical regions worldwide and affects hundreds of millions of people annually.",
+    cause: "Dengue virus (4 serotypes: DENV-1 to DENV-4) via Aedes mosquito bites.",
+    incubation: "4–10 days after mosquito bite",
+    symptoms: {
+      early: ["Sudden high fever (104°F / 40°C)", "Severe headache", "Pain behind the eyes"],
+      common: ["Muscle and joint pain ('breakbone fever')", "Skin rash appearing 2–5 days after fever", "Mild bleeding from gums or nose", "Fatigue and nausea"],
+      severe: ["Dengue Hemorrhagic Fever", "Internal bleeding", "Organ failure (rare)"]
+    },
+    precautions: ["Use mosquito repellent (DEET-based)", "Wear long-sleeved clothing outdoors", "Use mosquito nets while sleeping", "Eliminate stagnant water near home (coolers, flower pots)", "Install window screens"],
+    treatment: ["No specific antiviral medication exists", "Stay well hydrated — drink ORS, coconut water, fluids", "Take paracetamol for fever (avoid ibuprofen/aspirin)", "Rest completely", "Monitor platelet count through blood tests"],
+    recovery: ["Rest for 7–10 days post-fever", "High fluid intake to prevent dehydration", "Eat light, nutritious meals", "Avoid strenuous activity until fully recovered"],
+    warnings: ["Sudden drop in platelet count below 20,000", "Blood in urine, stool, or vomit", "Severe abdominal pain", "Rapid breathing or pale, cold skin"]
+  },
+  {
+    id: 2,
+    name: "Malaria",
+    type: "Parasitic · Mosquito-borne",
+    category: "Parasitic",
+    icon: "🦠",
+    severity: "high",
+    shortDesc: "A life-threatening disease caused by Plasmodium parasites spread through infected Anopheles mosquito bites.",
+    tags: ["Cyclical Fever", "Chills", "Sweating"],
+    overview: "Malaria is caused by Plasmodium parasites, primarily P. falciparum and P. vivax. It remains one of the most deadly infectious diseases globally, especially in sub-Saharan Africa and South Asia.",
+    cause: "Plasmodium parasites (P. falciparum, P. vivax, P. malariae) via female Anopheles mosquito.",
+    incubation: "7–30 days depending on parasite type",
+    symptoms: {
+      early: ["Fever with chills and rigors", "Profuse sweating", "Headache and body ache"],
+      common: ["Nausea and vomiting", "Cyclical fever pattern (every 48–72 hrs)", "Fatigue and muscle pain", "Mild jaundice"],
+      severe: ["Cerebral malaria (confusion, seizures)", "Severe anaemia", "Respiratory distress", "Organ failure"]
+    },
+    precautions: ["Sleep under insecticide-treated bed nets", "Use mosquito repellents and sprays", "Wear protective clothing at dusk and dawn", "Take prophylactic medication if traveling to endemic areas", "Indoor residual spraying"],
+    treatment: ["Antimalarial drugs (artemisinin-based for P. falciparum)", "Chloroquine for P. vivax (where not resistant)", "Complete the full course of prescribed medication", "Fever management with paracetamol"],
+    recovery: ["Complete bed rest during febrile episodes", "Maintain high fluid intake", "Nutritious diet rich in iron (anaemia recovery)", "Follow-up blood tests to confirm parasite clearance"],
+    warnings: ["High fever with confusion or seizures", "Difficulty breathing", "Dark brown or black urine", "No urination — kidney failure sign", "Persistent vomiting preventing oral medications"]
+  },
+  {
+    id: 3,
+    name: "Diabetes",
+    type: "Lifestyle · Chronic",
+    category: "Lifestyle",
+    icon: "🍬",
+    severity: "medium",
+    shortDesc: "A chronic condition where the body cannot properly regulate blood sugar levels due to insulin dysfunction.",
+    tags: ["Frequent Urination", "Thirst", "Fatigue"],
+    overview: "Diabetes mellitus is a group of metabolic diseases characterised by chronic high blood sugar levels. Type 1 is autoimmune; Type 2 (most common) is largely lifestyle-related. Gestational diabetes affects some pregnancies.",
+    cause: "Type 1: autoimmune destruction of insulin-producing cells. Type 2: insulin resistance, often linked to obesity, diet, and inactivity.",
+    incubation: "Chronic — develops over months to years (Type 2)",
+    symptoms: {
+      early: ["Increased thirst and frequent urination", "Unexplained fatigue", "Blurred vision"],
+      common: ["Slow-healing wounds and cuts", "Tingling or numbness in hands/feet", "Recurrent infections (skin, gum, urinary)", "Unexplained weight loss (Type 1)"],
+      severe: ["Diabetic ketoacidosis (Type 1 emergency)", "Hyperosmolar hyperglycaemic state", "Cardiovascular complications", "Kidney failure (diabetic nephropathy)"]
+    },
+    precautions: ["Maintain a balanced, low-glycaemic diet", "Exercise at least 30 minutes daily", "Monitor blood sugar regularly", "Maintain healthy body weight", "Limit processed sugar and refined carbs", "Annual eye and kidney check-ups"],
+    treatment: ["Insulin therapy (Type 1; some Type 2)", "Oral antidiabetic medication (Type 2)", "Consistent blood glucose monitoring", "Dietary management with a nutritionist", "Foot care to prevent ulcers"],
+    recovery: ["Diabetes is managed, not cured", "With proper medication and lifestyle, near-normal life is achievable", "Regular HbA1c monitoring (target < 7%)", "Stress management reduces blood sugar spikes"],
+    warnings: ["Blood sugar below 70 mg/dL (hypoglycaemia) — dizziness, confusion, shaking", "Blood sugar above 300 mg/dL with vomiting", "Chest pain or sudden vision loss", "Foot wound that is not healing — risk of amputation"]
+  },
+  {
+    id: 4,
+    name: "Influenza (Flu)",
+    type: "Viral · Respiratory",
+    category: "Respiratory",
+    icon: "🤧",
+    severity: "medium",
+    shortDesc: "A highly contagious viral infection affecting the respiratory system, more severe than a common cold.",
+    tags: ["Fever", "Body Ache", "Cough"],
+    overview: "Influenza is caused by influenza A, B, or C viruses and spreads via respiratory droplets. Seasonal flu epidemics occur annually. High-risk groups include the elderly, young children, pregnant women, and immunocompromised individuals.",
+    cause: "Influenza A/B/C viruses spread via droplets from coughing, sneezing, or touching contaminated surfaces.",
+    incubation: "1–4 days",
+    symptoms: {
+      early: ["Sudden onset of fever (38–40°C)", "Chills and shivers", "Sore throat"],
+      common: ["Dry persistent cough", "Severe muscle and body aches", "Headache", "Extreme fatigue", "Runny or stuffy nose"],
+      severe: ["Pneumonia", "Bronchitis", "Encephalitis (rare)", "Myocarditis (rare)"]
+    },
+    precautions: ["Get the annual flu vaccine", "Wash hands frequently for 20+ seconds", "Avoid touching face with unwashed hands", "Cover mouth with elbow when coughing/sneezing", "Avoid close contact with sick individuals", "Disinfect frequently touched surfaces"],
+    treatment: ["Rest and increased fluid intake", "Paracetamol or ibuprofen for fever and aches", "Antiviral drugs (oseltamivir/Tamiflu) within 48 hours of symptom onset", "Honey and ginger for throat soothing (supportive)", "Avoid antibiotics — flu is viral"],
+    recovery: ["Most recover within 7–10 days", "Fatigue may persist for 2 weeks", "Avoid work/school until fever-free for 24 hours", "Gradual return to activity"],
+    warnings: ["Difficulty breathing or shortness of breath", "Chest pain or pressure", "Confusion or altered mental status", "Persistent vomiting preventing hydration", "Bluish lips or face"]
+  },
+  {
+    id: 5,
+    name: "COVID-19",
+    type: "Viral · Respiratory",
+    category: "Viral",
+    icon: "🫁",
+    severity: "high",
+    shortDesc: "A respiratory illness caused by the SARS-CoV-2 coronavirus, ranging from mild symptoms to severe pneumonia.",
+    tags: ["Fever", "Dry Cough", "Loss of Smell"],
+    overview: "COVID-19 is caused by the SARS-CoV-2 virus and was declared a global pandemic in 2020. The disease ranges from asymptomatic to critical illness. Multiple variants have emerged with varying transmissibility and severity.",
+    cause: "SARS-CoV-2 coronavirus, transmitted via respiratory droplets, aerosols, and contact with contaminated surfaces.",
+    incubation: "2–14 days (typically 5 days)",
+    symptoms: {
+      early: ["Fever or chills", "Dry cough", "Fatigue"],
+      common: ["Loss of taste or smell (anosmia)", "Shortness of breath", "Muscle aches", "Sore throat", "Runny nose", "Diarrhoea"],
+      severe: ["Severe pneumonia", "Acute Respiratory Distress Syndrome (ARDS)", "Cytokine storm", "Multi-organ failure", "Long COVID (persistent symptoms)"]
+    },
+    precautions: ["Get vaccinated (all recommended doses)", "Wear a well-fitted mask in crowded indoor spaces", "Maintain ventilation in rooms", "Wash hands frequently", "Avoid crowded poorly-ventilated spaces", "Self-isolate if symptomatic"],
+    treatment: ["Rest and hydration for mild cases", "Monitor oxygen saturation (target >94%)", "Antiviral drugs (nirmatrelvir-ritonavir) for high-risk within 5 days", "Steroids (dexamethasone) for hospitalised patients on oxygen", "Prone positioning for breathlessness"],
+    recovery: ["Most mild cases resolve in 2 weeks", "Monitor for Long COVID symptoms", "Graduated return to exercise", "Mental health support if needed", "Adequate nutrition and sleep"],
+    warnings: ["Oxygen saturation below 94% at rest", "Persistent chest pain or pressure", "Inability to stay awake", "Confusion or disorientation", "Bluish lips, fingernails, or face"]
+  },
+  {
+    id: 6,
+    name: "Typhoid Fever",
+    type: "Bacterial · Waterborne",
+    category: "Bacterial",
+    icon: "🧫",
+    severity: "high",
+    shortDesc: "A bacterial infection caused by Salmonella typhi, transmitted through contaminated food and water.",
+    tags: ["Prolonged Fever", "Weakness", "Stomach Pain"],
+    overview: "Typhoid fever is caused by the bacterium Salmonella enterica serotype Typhi. It is spread through ingestion of food or water contaminated with faeces of an infected person. It is most prevalent in areas with poor sanitation.",
+    cause: "Salmonella typhi bacterium via contaminated food, water, or direct contact with an infected person.",
+    incubation: "6–30 days (typically 10–14 days)",
+    symptoms: {
+      early: ["Gradually rising fever (stepladder pattern)", "Headache and malaise", "Dry cough"],
+      common: ["Sustained high fever (39–40°C)", "Abdominal pain and discomfort", "Rose-coloured spots on torso (rare)", "Constipation (early) or diarrhoea (later)", "Enlarged spleen and liver"],
+      severe: ["Intestinal perforation", "Internal bleeding", "Encephalopathy", "Septicaemia"]
+    },
+    precautions: ["Drink only boiled or purified water", "Eat freshly cooked, hot food", "Wash hands thoroughly before eating and after using the toilet", "Avoid street food in endemic areas", "Get vaccinated before travelling to endemic regions"],
+    treatment: ["Antibiotics: ceftriaxone, azithromycin, or ciprofloxacin (per culture sensitivity)", "Complete the full antibiotic course", "Oral rehydration therapy", "High-calorie soft/liquid diet", "Bed rest"],
+    recovery: ["Full recovery with antibiotics in 7–14 days", "Soft, easily digestible diet throughout recovery", "Follow-up stool cultures to confirm clearance", "Avoid preparing food for others until cleared"],
+    warnings: ["Sudden severe abdominal pain (perforation risk)", "Bright red blood in stool", "Confusion or delirium", "Fever not reducing after 5 days of antibiotics"]
+  },
+  {
+    id: 7,
+    name: "Tuberculosis (TB)",
+    type: "Bacterial · Airborne",
+    category: "Bacterial",
+    icon: "💨",
+    severity: "high",
+    shortDesc: "A bacterial lung disease caused by Mycobacterium tuberculosis, spreading through airborne droplets.",
+    tags: ["Persistent Cough", "Night Sweats", "Weight Loss"],
+    overview: "Tuberculosis is caused by Mycobacterium tuberculosis and primarily affects the lungs (pulmonary TB) but can affect other organs. It is one of the top infectious disease killers globally. India has the highest TB burden worldwide.",
+    cause: "Mycobacterium tuberculosis, transmitted via airborne droplets from coughing, sneezing, or speaking.",
+    incubation: "Weeks to years (latent TB common; activates when immunity drops)",
+    symptoms: {
+      early: ["Persistent cough lasting more than 3 weeks", "Low-grade fever", "Mild fatigue"],
+      common: ["Coughing up blood or blood-streaked sputum", "Chest pain", "Night sweats", "Unexplained weight loss", "Loss of appetite"],
+      severe: ["Cavitation of lung tissue", "Respiratory failure", "Spread to brain, spine, kidneys (extra-pulmonary TB)", "Multi-drug resistant TB (MDR-TB)"]
+    },
+    precautions: ["Cover mouth when coughing or sneezing", "Ensure good ventilation in living/working spaces", "BCG vaccination for newborns", "Complete TB treatment prevents spread", "Avoid close prolonged contact with active TB patients"],
+    treatment: ["DOTS (Directly Observed Treatment, Short-course): 6-month regimen", "First-line drugs: isoniazid, rifampicin, ethambutol, pyrazinamide", "MDR-TB: longer regimen with second-line drugs", "Never stop medication early — causes drug resistance"],
+    recovery: ["Fully curable with complete treatment adherence", "Most patients non-infectious after 2 weeks of treatment", "Regular sputum tests during treatment", "Nutritious diet supports recovery", "Avoid alcohol and smoking"],
+    warnings: ["Coughing blood (haemoptysis)", "Severe chest pain and breathlessness", "Confusion or stiff neck (TB meningitis)", "Failure to gain weight after treatment"]
+  },
+  {
+    id: 8,
+    name: "Hypertension",
+    type: "Lifestyle · Chronic",
+    category: "Lifestyle",
+    icon: "❤️",
+    severity: "medium",
+    shortDesc: "Chronically elevated blood pressure that silently damages arteries and organs over time.",
+    tags: ["Headache", "Dizziness", "Often Silent"],
+    overview: "Hypertension (high blood pressure) is a condition where blood pressure consistently measures 130/80 mmHg or higher. It is called the 'silent killer' because it often has no symptoms until organ damage has occurred.",
+    cause: "Primary: unknown (genetic, lifestyle). Secondary: kidney disease, thyroid disorders, medications.",
+    incubation: "Develops gradually over years; secondary hypertension can be sudden",
+    symptoms: {
+      early: ["Often no symptoms (silent)", "Occasional morning headache", "Nosebleeds (hypertensive crisis)"],
+      common: ["Dizziness or lightheadedness", "Blurred vision", "Shortness of breath on exertion", "Chest discomfort"],
+      severe: ["Heart attack", "Stroke", "Heart failure", "Chronic kidney disease", "Hypertensive emergency (BP > 180/120)"]
+    },
+    precautions: ["Reduce salt intake (< 5g/day)", "Exercise regularly — 150 min/week moderate activity", "Maintain healthy body weight (BMI 18.5–24.9)", "Limit alcohol consumption", "Quit smoking", "Manage stress through yoga, meditation", "Regular blood pressure monitoring"],
+    treatment: ["Antihypertensive medications (ACE inhibitors, beta-blockers, ARBs, calcium channel blockers)", "DASH diet (fruits, vegetables, low-fat dairy)", "Weight management", "Medication must be taken daily — never stop without doctor advice"],
+    recovery: ["Hypertension is managed, not cured", "With lifestyle changes, some patients can reduce medication", "Target BP: < 130/80 mmHg", "Annual check of kidney function, ECG, eye exam"],
+    warnings: ["BP reading above 180/120 mmHg", "Sudden severe headache ('thunderclap')", "Chest pain or pressure", "Sudden weakness or numbness in face/arm/leg", "Sudden vision loss or speech difficulty — these are stroke signs"]
+  },
+  {
+    id: 9,
+    name: "Chickenpox",
+    type: "Viral · Airborne",
+    category: "Viral",
+    icon: "🔴",
+    severity: "low",
+    shortDesc: "A highly contagious viral infection causing an itchy blister rash, common in children but preventable by vaccine.",
+    tags: ["Itchy Rash", "Blisters", "Fever"],
+    overview: "Chickenpox (varicella) is caused by the varicella-zoster virus (VZV). It is highly contagious but typically self-limiting in healthy children. Adults tend to have more severe illness. The virus can reactivate later in life as shingles.",
+    cause: "Varicella-zoster virus (VZV) via airborne droplets or direct contact with blister fluid.",
+    incubation: "10–21 days",
+    symptoms: {
+      early: ["Low-grade fever and malaise", "Itchy red spots starting on face/scalp/trunk", "Headache"],
+      common: ["Widespread blister rash covering the body", "Intense itching", "Fluid-filled vesicles that crust over in 5–7 days", "Successive crops of new spots"],
+      severe: ["Bacterial skin superinfection (scratching)", "Pneumonia (adults)", "Encephalitis (rare)", "Severe illness in immunocompromised patients"]
+    },
+    precautions: ["Get vaccinated (2-dose varicella vaccine)", "Isolate the infected person until all blisters have crusted", "Avoid contact with newborns, pregnant women, immunocompromised individuals", "Keep nails short to prevent scratching", "Wash clothes and bedding regularly"],
+    treatment: ["Calamine lotion for itch relief", "Antihistamines for itching (chlorpheniramine)", "Paracetamol for fever (never aspirin in children — Reye's syndrome risk)", "Antiviral acyclovir for severe cases or high-risk patients", "Keep blisters clean to prevent bacterial infection"],
+    recovery: ["Most recover fully in 1–2 weeks", "Avoid school/work until all spots have crusted", "Soothing baths with baking soda or colloidal oatmeal", "Stay cool — heat worsens itching", "Immunity after infection is lifelong"],
+    warnings: ["Blisters becoming very red, warm, and swollen (bacterial infection)", "High fever persisting more than 4 days", "Confusion, seizures, or stiff neck", "Difficulty walking or breathing"]
+  },
+  {
+    id: 10,
+    name: "Cholera",
+    type: "Bacterial · Waterborne",
+    category: "Bacterial",
+    icon: "💧",
+    severity: "high",
+    shortDesc: "An acute diarrheal infection caused by Vibrio cholerae bacteria from contaminated water or food.",
+    tags: ["Watery Diarrhoea", "Vomiting", "Dehydration"],
+    overview: "Cholera is an acute intestinal infection caused by Vibrio cholerae. It causes profuse watery diarrhoea leading to rapid dehydration and can be fatal within hours if untreated. It remains a significant public health threat in areas with poor sanitation and clean water access.",
+    cause: "Vibrio cholerae bacterium via contaminated water, raw/undercooked seafood, or food handled by infected persons.",
+    incubation: "2 hours to 5 days (usually 12–48 hours)",
+    symptoms: {
+      early: ["Sudden onset of profuse watery diarrhoea ('rice-water stool')", "Nausea", "Vomiting"],
+      common: ["Rapid dehydration (loss of up to 20 litres/day in severe cases)", "Muscle cramps", "Sunken eyes and dry mouth", "Extreme thirst and weakness"],
+      severe: ["Severe dehydration with circulatory collapse", "Electrolyte imbalance (low potassium)", "Kidney failure", "Coma"]
+    },
+    precautions: ["Drink only boiled, bottled, or treated water", "Wash hands thoroughly with soap before eating and after toilet", "Eat only freshly cooked hot food", "Avoid raw shellfish from potentially contaminated sources", "Cholera oral vaccine available for high-risk areas", "Proper sanitation and sewage disposal"],
+    treatment: ["Oral Rehydration Salts (ORS) — most important treatment", "IV fluids for severe dehydration", "Antibiotics: doxycycline or azithromycin to shorten illness duration", "Zinc supplementation for children", "Continue feeding with bland food"],
+    recovery: ["With prompt ORS treatment, most recover fully in 3–5 days", "Drink ORS continuously — match fluid output", "Gradually reintroduce food as vomiting stops", "Monitor urine output as a dehydration gauge"],
+    warnings: ["No urine output for more than 6 hours (kidney failure)", "Muscle cramps throughout the body", "Confusion, drowsiness, or loss of consciousness", "Unable to keep any fluids down — IV fluids needed urgently"]
+  }
+];
+
+// ── Render Cards ──
+function severityClass(s) { return s === 'high' ? 'sev-high' : s === 'medium' ? 'sev-medium' : 'sev-low'; }
+function severityLabel(s) { return s === 'high' ? 'High Risk' : s === 'medium' ? 'Moderate' : 'Mild'; }
+
+function renderCards(list) {
+  const grid = document.getElementById('diseaseGrid');
+  const noRes = document.getElementById('no-results');
+  grid.innerHTML = '';
+  if (list.length === 0) { noRes.style.display = 'block'; return; }
+  noRes.style.display = 'none';
+  list.forEach(d => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.id = d.id;
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-icon">${d.icon}</div>
+        <span class="severity-badge ${severityClass(d.severity)}">${severityLabel(d.severity)}</span>
+      </div>
+      <div class="card-body">
+        <h3>${d.name}</h3>
+        <div class="card-type">${d.type}</div>
+        <p>${d.shortDesc}</p>
+      </div>
+      <div class="card-symptoms">
+        <div class="symptom-tags">${d.tags.map(t => `<span class="symptom-tag">${t}</span>`).join('')}</div>
+      </div>
+      <div class="card-footer">View Details <span>→</span></div>
+    `;
+    card.addEventListener('click', () => openModal(d.id));
+    grid.appendChild(card);
+  });
+}
+
+// ── Filter & Search ──
+let activeFilter = 'all';
+let searchTerm = '';
+
+function applyFilters() {
+  let result = diseases;
+  if (activeFilter !== 'all') result = result.filter(d => d.category === activeFilter);
+  if (searchTerm.trim()) {
+    const q = searchTerm.toLowerCase();
+    result = result.filter(d =>
+      d.name.toLowerCase().includes(q) ||
+      d.shortDesc.toLowerCase().includes(q) ||
+      d.tags.some(t => t.toLowerCase().includes(q)) ||
+      d.symptoms.common.some(s => s.toLowerCase().includes(q)) ||
+      d.symptoms.early.some(s => s.toLowerCase().includes(q))
+    );
+  }
+  renderCards(result);
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchTerm = e.target.value;
+  applyFilters();
+});
+
+document.getElementById('filters').addEventListener('click', e => {
+  if (!e.target.classList.contains('filter-btn')) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  activeFilter = e.target.dataset.filter;
+  applyFilters();
+});
+
+// ── Modal ──
+function openModal(id) {
+  const d = diseases.find(x => x.id === id);
+  document.getElementById('mIcon').textContent = d.icon;
+  document.getElementById('mTitle').textContent = d.name;
+  document.getElementById('mSub').textContent = `${d.type} · Incubation: ${d.incubation}`;
+  document.getElementById('mBody').innerHTML = `
+    <div class="modal-section">
+      <h4>Overview</h4>
+      <p>${d.overview}</p>
+    </div>
+    <div class="two-col" style="margin-bottom:24px">
+      <div class="info-box"><div class="label">Cause</div><div class="val">${d.cause}</div></div>
+      <div class="info-box"><div class="label">Severity</div><div class="val" style="font-weight:700;color:${d.severity==='high'?'var(--red)':d.severity==='medium'?'var(--amber)':'var(--green)'}">${severityLabel(d.severity)}</div></div>
+    </div>
+    <div class="modal-section">
+      <h4>Symptoms</h4>
+      <p style="font-size:.78rem;font-weight:600;color:var(--ink-faint);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Early Signs</p>
+      <ul class="modal-list" style="margin-bottom:10px">${d.symptoms.early.map(s=>`<li>${s}</li>`).join('')}</ul>
+      <p style="font-size:.78rem;font-weight:600;color:var(--ink-faint);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Common Symptoms</p>
+      <ul class="modal-list" style="margin-bottom:10px">${d.symptoms.common.map(s=>`<li>${s}</li>`).join('')}</ul>
+      <p style="font-size:.78rem;font-weight:600;color:var(--ink-faint);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Severe Complications</p>
+      <ul class="modal-list">${d.symptoms.severe.map(s=>`<li>${s}</li>`).join('')}</ul>
+    </div>
+    <div class="modal-section">
+      <h4>Precautions</h4>
+      <ul class="modal-list">${d.precautions.map(p=>`<li>${p}</li>`).join('')}</ul>
+    </div>
+    <div class="modal-section">
+      <h4>Treatment Guidance</h4>
+      <ul class="modal-list">${d.treatment.map(t=>`<li>${t}</li>`).join('')}</ul>
+    </div>
+    <div class="modal-section">
+      <h4>Recovery Tips</h4>
+      <ul class="modal-list">${d.recovery.map(r=>`<li>${r}</li>`).join('')}</ul>
+    </div>
+    <div class="warning-box">
+      <div class="wlabel">🚨 Seek Immediate Medical Help If:</div>
+      <ul>${d.warnings.map(w=>`<li>${w}</li>`).join('')}</ul>
+    </div>
+    <div class="disclaimer">⚠️ <strong>Disclaimer:</strong> This information is for educational awareness only. It is not medical advice. Always consult a qualified healthcare professional for diagnosis and treatment.</div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+
+// ── Init ──
+renderCards(diseases);
+</script>
+</body>
+</html>
